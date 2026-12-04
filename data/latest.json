@@ -1,21 +1,21 @@
 {
- "generatedAt": "2026-09-18T16:26:32.501Z",
+ "generatedAt": "2026-12-04T01:28:58.402Z",
  "engine": "3.0.0",
- "date": "2026-09-17",
- "backfill": true,
+ "date": "2026-12-04",
+ "backfill": false,
  "decision": {
   "version": "3.0.0",
-  "date": "2026-09-17",
-  "preOpen": 24480.6,
-  "lastClose": 24713.8,
-  "atr": 314.51,
+  "date": "2026-12-04",
+  "preOpen": 22494,
+  "lastClose": 22536.62,
+  "atr": 433.33,
   "features": {
-   "atr": 314.51,
-   "lastClose": 24713.8,
-   "z": -1.21,
-   "prev": 0.15,
-   "gap": -0.74,
-   "mom": -1.78
+   "atr": 433.33,
+   "lastClose": 22536.62,
+   "z": 0.13,
+   "prev": -0.29,
+   "gap": -0.1,
+   "mom": 0.71
   },
   "factors": {
    "stretch": {
@@ -23,7 +23,7 @@
     "score": 0,
     "weight": 35,
     "evidence": [
-     "close -1.21 ATR from 10d mean → normal range"
+     "close +0.13 ATR from 10d mean → normal range"
     ],
     "missing": false
    },
@@ -32,16 +32,16 @@
     "score": 0,
     "weight": 25,
     "evidence": [
-     "prior session +0.15 ATR → ordinary"
+     "prior session -0.29 ATR → ordinary"
     ],
     "missing": false
    },
    "gap": {
     "label": "Opening gap (fade)",
-    "score": 1,
+    "score": 0,
     "weight": 20,
     "evidence": [
-     "opening gap -0.74 ATR → fade over the hold"
+     "opening gap -0.1 ATR → negligible"
     ],
     "missing": false
    },
@@ -50,7 +50,7 @@
     "score": 0,
     "weight": 20,
     "evidence": [
-     "VIX 17.71 → calm"
+     "VIX 18.46 → calm"
     ],
     "missing": false
    },
@@ -59,29 +59,28 @@
     "score": 0,
     "weight": 0,
     "evidence": [
-     "S&P 500 -0.45% (context only — no consistent edge in the 2y test)"
+     "S&P 500 +0.06% (context only — no consistent edge in the 2y test)"
     ],
     "missing": false
    },
    "china": {
     "label": "China context (no weight)",
-    "score": -1,
+    "score": 0,
     "weight": 0,
     "evidence": [
-     "FXI -1.4%",
-     "USDCNY +0.04%",
+     "FXI +0.03%",
+     "USDCNY +0%",
      "context only — no consistent edge in the 2y test"
     ],
     "missing": false
    }
   },
-  "conviction": 1,
+  "conviction": 0,
   "dir": null,
   "size": {
-   "multiplier": 0,
+   "multiplier": 0.5,
    "reasons": [
-    "single signal → half size",
-    "HSI futures rollover 2026-09-17 → no new entries"
+    "single signal → half size"
    ]
   },
   "holdDays": 3,
@@ -98,27 +97,36 @@
  },
  "plan": null,
  "ext": {
-  "spxChgPct": -0.45,
-  "spxDate": "2026-09-16",
-  "vix": 17.71,
-  "fxiChgPct": -1.4,
-  "cnhChgPct": 0.04
+  "spxChgPct": 0.06,
+  "vix": 18.46,
+  "fxiChgPct": 0.03,
+  "cnhChgPct": 0,
+  "asOf": {
+   "spx": "2026-12-03",
+   "vix": "2026-12-03",
+   "fxi": "2026-12-02",
+   "cny": "2026-12-03"
+  }
  },
  "sources": {
-  "note": "OFFLINE: history + warrants-sample.json",
-  "preOpen": "OFFLINE: actual cash open used as pre-open level"
+  "hsi": "yahoo ^HSI (merged into data/history/hsi.json)",
+  "calendar": "macquarie",
+  "preOpen": "macquarie LiveIndexJSON",
+  "warrants": "macquarie ScreenerJSONServlet (40)",
+  "ext": {
+   "spxChgPct": 0.06,
+   "vix": 18.46,
+   "fxiChgPct": 0.03,
+   "cnhChgPct": 0,
+   "asOf": {
+    "spx": "2026-12-03",
+    "vix": "2026-12-03",
+    "fxi": "2026-12-02",
+    "cny": "2026-12-03"
+   }
+  }
  },
  "inputErrors": [],
  "openPosition": null,
- "stance": "STAND ASIDE",
- "result": {
-  "date": "2026-09-17",
-  "dir": null,
-  "conviction": 1,
-  "hsiOpen": 24480.6,
-  "hsiClose": 24604.3,
-  "hsiChgOpenClosePct": 0.51,
-  "hsiChgPrevClosePct": -0.44,
-  "kind": "stood-aside"
- }
+ "stance": "STAND ASIDE"
 }

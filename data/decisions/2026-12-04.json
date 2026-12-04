@@ -1,0 +1,132 @@
+{
+ "generatedAt": "2026-12-04T01:28:58.402Z",
+ "engine": "3.0.0",
+ "date": "2026-12-04",
+ "backfill": false,
+ "decision": {
+  "version": "3.0.0",
+  "date": "2026-12-04",
+  "preOpen": 22494,
+  "lastClose": 22536.62,
+  "atr": 433.33,
+  "features": {
+   "atr": 433.33,
+   "lastClose": 22536.62,
+   "z": 0.13,
+   "prev": -0.29,
+   "gap": -0.1,
+   "mom": 0.71
+  },
+  "factors": {
+   "stretch": {
+    "label": "Stretch vs 10d mean (fade)",
+    "score": 0,
+    "weight": 35,
+    "evidence": [
+     "close +0.13 ATR from 10d mean → normal range"
+    ],
+    "missing": false
+   },
+   "prevDay": {
+    "label": "Prior-day move (fade)",
+    "score": 0,
+    "weight": 25,
+    "evidence": [
+     "prior session -0.29 ATR → ordinary"
+    ],
+    "missing": false
+   },
+   "gap": {
+    "label": "Opening gap (fade)",
+    "score": 0,
+    "weight": 20,
+    "evidence": [
+     "opening gap -0.1 ATR → negligible"
+    ],
+    "missing": false
+   },
+   "fear": {
+    "label": "Fear (VIX) — buy panic",
+    "score": 0,
+    "weight": 20,
+    "evidence": [
+     "VIX 18.46 → calm"
+    ],
+    "missing": false
+   },
+   "us": {
+    "label": "US context (no weight)",
+    "score": 0,
+    "weight": 0,
+    "evidence": [
+     "S&P 500 +0.06% (context only — no consistent edge in the 2y test)"
+    ],
+    "missing": false
+   },
+   "china": {
+    "label": "China context (no weight)",
+    "score": 0,
+    "weight": 0,
+    "evidence": [
+     "FXI +0.03%",
+     "USDCNY +0%",
+     "context only — no consistent edge in the 2y test"
+    ],
+    "missing": false
+   }
+  },
+  "conviction": 0,
+  "dir": null,
+  "size": {
+   "multiplier": 0.5,
+   "reasons": [
+    "single signal → half size"
+   ]
+  },
+  "holdDays": 3,
+  "label": "NO-TRADE"
+ },
+ "vehicle": null,
+ "vehicleSelection": {
+  "reasons": [
+   "no direction"
+  ],
+  "locked": false,
+  "candidates": 0,
+  "rejected": []
+ },
+ "plan": null,
+ "ext": {
+  "spxChgPct": 0.06,
+  "vix": 18.46,
+  "fxiChgPct": 0.03,
+  "cnhChgPct": 0,
+  "asOf": {
+   "spx": "2026-12-03",
+   "vix": "2026-12-03",
+   "fxi": "2026-12-02",
+   "cny": "2026-12-03"
+  }
+ },
+ "sources": {
+  "hsi": "yahoo ^HSI (merged into data/history/hsi.json)",
+  "calendar": "macquarie",
+  "preOpen": "macquarie LiveIndexJSON",
+  "warrants": "macquarie ScreenerJSONServlet (40)",
+  "ext": {
+   "spxChgPct": 0.06,
+   "vix": 18.46,
+   "fxiChgPct": 0.03,
+   "cnhChgPct": 0,
+   "asOf": {
+    "spx": "2026-12-03",
+    "vix": "2026-12-03",
+    "fxi": "2026-12-02",
+    "cny": "2026-12-03"
+   }
+  }
+ },
+ "inputErrors": [],
+ "openPosition": null,
+ "stance": "STAND ASIDE"
+}
