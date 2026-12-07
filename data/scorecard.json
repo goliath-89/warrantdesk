@@ -1,6 +1,6 @@
 {
  "version": "3.0.0",
- "tradingDays": 67,
+ "tradingDays": 68,
  "called": {
   "n": 3,
   "hits": 2,
@@ -51,8 +51,8 @@
  "payoff": 0.85,
  "maxDrawdownRM": -453,
  "stoodAside": {
-  "n": 58,
-  "avgAbsMovePct": 0.61,
+  "n": 59,
+  "avgAbsMovePct": 0.62,
   "bigMovesMissed": 9
  },
  "outcomes": {
@@ -60,10 +60,31 @@
   "STOP": 1,
   "TIME": 1
  },
- "updatedAt": "2026-12-04T17:16:56.891Z",
+ "updatedAt": "2026-12-07T08:56:43.569Z",
  "backfilled": 67,
- "live": 0,
+ "live": 1,
  "history": [
+  {
+   "date": "2026-12-04",
+   "backfill": false,
+   "stance": "STAND ASIDE",
+   "dir": null,
+   "label": "NO-TRADE",
+   "conviction": 0,
+   "vehicle": null,
+   "entry": null,
+   "stop": null,
+   "target": null,
+   "units": null,
+   "outcome": "stood-aside",
+   "exitDate": null,
+   "daysHeld": null,
+   "pnlRM": null,
+   "pnlPct": null,
+   "hsiOpenClosePct": -0.84,
+   "dirCorrect": null,
+   "estimated": null
+  },
   {
    "date": "2026-09-17",
    "backfill": true,
