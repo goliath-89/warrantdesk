@@ -177,5 +177,19 @@
  },
  "inputErrors": [],
  "openPosition": null,
- "stance": "STAND ASIDE"
+ "stance": "STAND ASIDE",
+ "result": {
+  "date": "2026-12-11",
+  "dir": "C",
+  "conviction": 3,
+  "hsiOpen": 22044.12,
+  "hsiClose": 22227.41,
+  "hsiChgOpenClosePct": 0.83,
+  "hsiChgPrevClosePct": -0.88,
+  "kind": "called",
+  "outcome": "not sized",
+  "pnlRM": 0,
+  "dirCorrect": true
+ },
+ "scoredAt": "2026-12-11T15:47:18.878Z"
 }

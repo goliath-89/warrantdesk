@@ -1,6 +1,6 @@
 {
  "version": "3.0.0",
- "tradingDays": 68,
+ "tradingDays": 69,
  "called": {
   "n": 3,
   "hits": 2,
@@ -60,10 +60,31 @@
   "STOP": 1,
   "TIME": 1
  },
- "updatedAt": "2026-12-10T14:51:07.404Z",
+ "updatedAt": "2026-12-11T15:47:18.883Z",
  "backfilled": 67,
- "live": 1,
+ "live": 2,
  "history": [
+  {
+   "date": "2026-12-11",
+   "backfill": false,
+   "stance": "STAND ASIDE",
+   "dir": "C",
+   "label": "LONG · CALLS",
+   "conviction": 3,
+   "vehicle": null,
+   "entry": null,
+   "stop": null,
+   "target": null,
+   "units": null,
+   "outcome": "not sized",
+   "exitDate": null,
+   "daysHeld": null,
+   "pnlRM": 0,
+   "pnlPct": null,
+   "hsiOpenClosePct": 0.83,
+   "dirCorrect": true,
+   "estimated": null
+  },
   {
    "date": "2026-12-04",
    "backfill": false,
