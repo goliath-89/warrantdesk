@@ -132,5 +132,16 @@
   "www.malaysiawarrants.com.my/apimqmy/ScreenerJSONServlet: Unexpected token '<', \"\n<!DOCTYPE \"... is not valid JSON"
  ],
  "openPosition": null,
- "stance": "STAND ASIDE"
+ "stance": "STAND ASIDE",
+ "result": {
+  "date": "2026-12-16",
+  "dir": null,
+  "conviction": 1,
+  "hsiOpen": 21807.98,
+  "hsiClose": 21956.81,
+  "hsiChgOpenClosePct": 0.68,
+  "hsiChgPrevClosePct": -0.51,
+  "kind": "stood-aside"
+ },
+ "scoredAt": "2026-12-16T11:55:47.887Z"
 }
