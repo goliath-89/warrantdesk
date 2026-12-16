@@ -1,21 +1,21 @@
 {
- "generatedAt": "2026-12-11T01:51:25.763Z",
+ "generatedAt": "2026-12-16T03:52:04.757Z",
  "engine": "3.0.0",
- "date": "2026-12-11",
+ "date": "2026-12-16",
  "backfill": false,
  "decision": {
   "version": "3.0.0",
-  "date": "2026-12-11",
-  "preOpen": 21938,
-  "lastClose": 22424.43,
-  "atr": 322.8,
+  "date": "2026-12-16",
+  "preOpen": 22070.08,
+  "lastClose": 22070.08,
+  "atr": 313.1,
   "features": {
-   "atr": 322.8,
-   "lastClose": 22424.43,
-   "z": -0.43,
-   "prev": -0.06,
-   "gap": -1.51,
-   "mom": -0.35
+   "atr": 313.1,
+   "lastClose": 22070.08,
+   "z": -1.01,
+   "prev": -0.84,
+   "gap": 0,
+   "mom": -1.54
   },
   "factors": {
    "stretch": {
@@ -23,7 +23,7 @@
     "score": 0,
     "weight": 35,
     "evidence": [
-     "close -0.43 ATR from 10d mean → normal range"
+     "close -1.01 ATR from 10d mean → normal range"
     ],
     "missing": false
    },
@@ -32,16 +32,16 @@
     "score": 0,
     "weight": 25,
     "evidence": [
-     "prior session -0.06 ATR → ordinary"
+     "prior session -0.84 ATR → ordinary"
     ],
     "missing": false
    },
    "gap": {
     "label": "Opening gap (fade)",
-    "score": 2,
+    "score": 0,
     "weight": 20,
     "evidence": [
-     "opening gap -1.51 ATR → fade over the hold"
+     "opening gap +0 ATR → negligible"
     ],
     "missing": false
    },
@@ -50,7 +50,7 @@
     "score": 1,
     "weight": 20,
     "evidence": [
-     "VIX 26.23 → panic regime, lean long over the hold"
+     "VIX 25.4 → panic regime, lean long over the hold"
     ],
     "missing": false
    },
@@ -59,136 +59,78 @@
     "score": -1,
     "weight": 0,
     "evidence": [
-     "S&P 500 -2.91% (context only — no consistent edge in the 2y test)"
+     "S&P 500 -1.3% (context only — no consistent edge in the 2y test)"
     ],
     "missing": false
    },
    "china": {
     "label": "China context (no weight)",
-    "score": 0,
+    "score": -1,
     "weight": 0,
     "evidence": [
-     "FXI -0.22%",
+     "FXI -1.27%",
      "USDCNY +0%",
      "context only — no consistent edge in the 2y test"
     ],
     "missing": false
    }
   },
-  "conviction": 3,
-  "dir": "C",
+  "conviction": 1,
+  "dir": null,
   "size": {
-   "multiplier": 0.5,
+   "multiplier": 0,
    "reasons": [
-    "single signal → half size"
+    "single signal → half size",
+    "HSI futures rollover 2026-12-17 → no new entries"
    ]
   },
   "holdDays": 3,
-  "label": "LONG · CALLS"
+  "label": "NO-TRADE"
  },
  "vehicle": null,
  "vehicleSelection": {
   "reasons": [
-   "no call passes: ≥4 wks, sens ≤40, spread ≤1.5%, gearing 8–14x"
+   "no direction"
   ],
   "locked": false,
   "candidates": 0,
-  "rejected": [
-   {
-    "sym": "HSI-CWW1",
-    "why": "no usable quote/terms; spread 25.0% > 1.5%; gearing 20x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWW2",
-    "why": "no usable quote/terms; spread 20.0% > 1.5%; gearing 20.5x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWW3",
-    "why": "sensitivity 178.4 > 40; spread 14.3% > 1.5%; gearing 20.5x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWW4",
-    "why": "no usable quote/terms; spread 33.3% > 1.5%; gearing 20.2x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWW5",
-    "why": "sensitivity 110.7 > 40; spread 9.1% > 1.5%; gearing 19.8x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWWH",
-    "why": "no usable quote/terms; only 2.4 wks to expiry; spread 66.7% > 1.5%; gearing 21.8x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWWI",
-    "why": "no usable quote/terms; only 2.4 wks to expiry; spread 66.7% > 1.5%; gearing 23.7x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWWJ",
-    "why": "no usable quote/terms; only 2.4 wks to expiry; spread 66.7% > 1.5%; gearing 26.2x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWWK",
-    "why": "no usable quote/terms; only 2.4 wks to expiry; spread 50.0% > 1.5%; gearing 29.5x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWWO",
-    "why": "no usable quote/terms; only 2.4 wks to expiry; spread 66.7% > 1.5%; gearing 20.3x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWWP",
-    "why": "no usable quote/terms; only 2.4 wks to expiry; gearing 34.1x outside 8–14x"
-   },
-   {
-    "sym": "HSI-CWWQ",
-    "why": "no usable quote/terms; only 2.4 wks to expiry; spread 66.7% > 1.5%; gearing 41.2x outside 8–14x"
-   }
-  ]
+  "rejected": []
  },
  "plan": null,
  "ext": {
-  "spxChgPct": -2.91,
-  "vix": 26.23,
-  "fxiChgPct": -0.22,
+  "spxChgPct": -1.3,
+  "vix": 25.4,
+  "fxiChgPct": -1.27,
   "cnhChgPct": 0,
   "asOf": {
-   "spx": "2026-12-10",
-   "vix": "2026-12-10",
-   "fxi": "2026-12-09",
-   "cny": "2026-12-10"
+   "spx": "2026-12-15",
+   "vix": "2026-12-15",
+   "fxi": "2026-12-14",
+   "cny": "2026-12-15"
   }
  },
  "sources": {
   "hsi": "yahoo ^HSI (merged into data/history/hsi.json)",
-  "calendar": "macquarie",
-  "preOpen": "macquarie LiveIndexJSON",
-  "warrants": "macquarie ScreenerJSONServlet (40)",
+  "preOpen": "last close (LiveIndexJSON unavailable → gap = 0)",
+  "warrants": "unavailable",
   "ext": {
-   "spxChgPct": -2.91,
-   "vix": 26.23,
-   "fxiChgPct": -0.22,
+   "spxChgPct": -1.3,
+   "vix": 25.4,
+   "fxiChgPct": -1.27,
    "cnhChgPct": 0,
    "asOf": {
-    "spx": "2026-12-10",
-    "vix": "2026-12-10",
-    "fxi": "2026-12-09",
-    "cny": "2026-12-10"
+    "spx": "2026-12-15",
+    "vix": "2026-12-15",
+    "fxi": "2026-12-14",
+    "cny": "2026-12-15"
    }
   }
  },
- "inputErrors": [],
+ "inputErrors": [
+  "www.malaysiawarrants.com.my/apimqmy/calendar: Unexpected token '<', \"\n<!DOCTYPE \"... is not valid JSON",
+  "www.malaysiawarrants.com.my/apimqmy/LiveIndexJSON: Unexpected token '<', \"\n<!DOCTYPE \"... is not valid JSON",
+  "www.malaysiawarrants.com.my/apimqmy/ScreenerJSONServlet: Unexpected token '<', \"\n<!DOCTYPE \"... is not valid JSON"
+ ],
  "openPosition": null,
- "stance": "STAND ASIDE",
- "result": {
-  "date": "2026-12-11",
-  "dir": "C",
-  "conviction": 3,
-  "hsiOpen": 22044.12,
-  "hsiClose": 22227.41,
-  "hsiChgOpenClosePct": 0.83,
-  "hsiChgPrevClosePct": -0.88,
-  "kind": "called",
-  "outcome": "not sized",
-  "pnlRM": 0,
-  "dirCorrect": true
- }
+ "stance": "STAND ASIDE"
 }
