@@ -118,4 +118,38 @@ t('decide() is deterministic', () => {
   const ctx = { date: hist[50].d, ohlc: hist.slice(0, 50), preOpen: hist[50].o, ext: { spxChgPct: 0.3, vix: 18 }, calendar: cal };
   assert.deepStrictEqual(E.decide(ctx), E.decide(ctx));
 });
+// 9 · track record: live and replay never mix; timing, coverage, shadow and drawdown are computed honestly
+t('track record keeps live and replay apart and computes timing, coverage, shadow and drawdown', () => {
+  const T = require('./trackrecord.js');
+  const rows = [
+    { d: '2026-12-01', o: 100, h: 101, l: 99, c: 100 }, { d: '2026-12-02', o: 100, h: 104, l: 99.5, c: 103 },
+    { d: '2026-12-03', o: 103, h: 104, l: 102, c: 103 }, { d: '2026-12-04', o: 103, h: 104, l: 102, c: 104 },
+    { d: '2026-12-07', o: 104, h: 105, l: 103, c: 104 }];
+  const dec = (date, dir, mult) => ({ date, dir, conviction: dir ? 2 : 0, label: dir ? 'LONG · CALLS' : 'NO-TRADE', preOpen: 100, lastClose: 100, atr: 2, size: { multiplier: mult, reasons: [] } });
+  const recs = [
+    // replay: two filled trades, +100 then −300 then +50 → max DD −300
+    { date: '2026-06-01', backfill: true, decision: dec('2026-06-01', 'C', 1), plan: { units: 100 }, stance: 'ENTER', result: { kind: 'called', outcome: 'TARGET', pnlRM: 100, dirCorrect: true } },
+    { date: '2026-06-02', backfill: true, decision: dec('2026-06-02', 'C', 1), plan: { units: 100 }, stance: 'ENTER', result: { kind: 'called', outcome: 'STOP', pnlRM: -300, dirCorrect: false } },
+    { date: '2026-06-03', backfill: true, decision: dec('2026-06-03', 'C', 1), plan: { units: 100 }, stance: 'ENTER', result: { kind: 'called', outcome: 'TIME', pnlRM: 50, dirCorrect: true } },
+    // live: on time stand-aside; late call with no vehicle (→ shadow); a HOLD day that must not count as a call
+    { date: '2026-12-01', backfill: false, generatedAt: '2026-12-01T00:50:00Z', sources: { preOpen: 'macquarie' }, decision: dec('2026-12-01', null, 0), plan: null, stance: 'STAND ASIDE', result: { kind: 'stood-aside', hsiChgOpenClosePct: 0 } },
+    { date: '2026-12-02', backfill: false, generatedAt: '2026-12-02T02:00:00Z', sources: { preOpen: 'last close (LiveIndexJSON unavailable → gap = 0)' }, decision: dec('2026-12-02', 'C', 0.5), plan: null, stance: 'STAND ASIDE', result: { kind: 'called', outcome: 'not sized', pnlRM: 0, dirCorrect: true } },
+    { date: '2026-12-03', backfill: false, generatedAt: '2026-12-03T00:50:00Z', decision: dec('2026-12-03', 'C', 1), plan: null, stance: 'HOLD', result: { kind: 'stood-aside' } }];
+  const out = T.build(recs, rows, 'x');
+  assert.strictEqual(out.replay.trades, 3); assert.strictEqual(out.replay.pnlRM, -150); assert.strictEqual(out.replay.maxDrawdownRM, -300);
+  assert.strictEqual(out.replay.hits, 2); assert.strictEqual(out.replay.judged, 3);
+  assert.strictEqual(out.live.calls, 1, 'HOLD days are not calls'); assert.strictEqual(out.live.hits, 1);
+  assert.strictEqual(out.live.trades, 0); assert.strictEqual(out.live.pnlRM, 0, 'unfilled calls add nothing to filled P&L');
+  assert.strictEqual(out.live.coverage.tradingDays, 5); assert.strictEqual(out.live.coverage.decided, 3);
+  assert.deepStrictEqual(out.live.coverage.missed, ['2026-12-04', '2026-12-07']);
+  assert.strictEqual(out.live.coverage.onTime, 2); assert.strictEqual(out.live.coverage.late, 1); assert.strictEqual(out.live.coverage.preOpenFallback, 1);
+  const r2 = out.rows.find(r => r.date === '2026-12-02');
+  assert.strictEqual(r2.timing.minutesVsOpen, 30);
+  assert.ok(r2.shadow && r2.shadow.pnlRM > 0, 'a correct unfilled LONG should shadow-profit');
+  assert.strictEqual(out.live.shadow.pnlRM, r2.shadow.pnlRM);
+  assert.strictEqual(out.rows.find(r => r.date === '2026-12-01').shadow, null, 'no shadow without a direction');
+  // a call the engine itself sized to zero (event risk) is not shadow-traded
+  const z = T.shadow({ date: '2026-12-02', backfill: false, decision: dec('2026-12-02', 'C', 0), plan: null, stance: 'STAND ASIDE' }, rows);
+  assert.strictEqual(z, null);
+});
 console.log('\n' + n + ' tests passed');
