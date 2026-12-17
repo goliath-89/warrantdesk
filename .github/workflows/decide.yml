@@ -1,16 +1,22 @@
 name: Warrant Desk — daily decision & scoring
 
 on:
+  # GitHub starts scheduled runs late — often by hours — and sometimes drops them, so there are many
+  # triggers and none of them means a mode. engine/schedule.js picks the job from the HK clock and the
+  # data: decide once in 06:00–09:30 HKT if today's file is missing, score once after 16:30 HKT,
+  # otherwise do nothing. Off-minutes (:07/:17/:27/:47) avoid the top-of-hour queue. All times UTC.
   schedule:
-    - cron: "45 0 * * 1-5"   # 08:45 MYT — decide (pre-open)
-    - cron: "35 8 * * 1-5"   # 16:35 MYT — score (post-close)
+    - cron: "7,27,47 22,23 * * 0-4"   # 06:07–07:47 HKT Mon–Fri — decide window
+    - cron: "7,27 0,1 * * 1-5"        # 08:07–09:27 HKT Mon–Fri — decide window (last chance 09:27)
+    - cron: "37 8 * * 1-5"            # 16:37 HKT — score
+    - cron: "17 9-21 * * 0-5"         # hourly 17:17–05:17 HKT — score backup; lands in the decide window if late
   workflow_dispatch:
     inputs:
       mode:
-        description: "decide | score | both"
+        description: "auto (pick from clock + data) | decide | score | both"
         type: choice
-        options: [both, decide, score]
-        default: both
+        options: [auto, decide, score, both]
+        default: auto
 
 permissions:
   contents: write
@@ -25,20 +31,27 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - name: Unit tests (regression gate)
-        run: node engine/test.js
-      - name: Pick mode from the clock unless dispatched
+          ref: ${{ github.ref_name }}   # branch tip now, not the commit when the (late) event was queued
+      - name: Pick mode from the HK clock and today's data
         id: mode
         run: |
           M="${{ inputs.mode }}"
-          if [ -z "$M" ]; then
-            H=$(date -u +%H)
-            if [ "$H" -lt 4 ]; then M=decide; else M=score; fi
+          if [ -z "$M" ] || [ "$M" = auto ]; then
+            OUT=$(node engine/schedule.js); echo "$OUT"
+            M=$(echo "$OUT" | sed -n 's/^mode=//p')
+            if echo "$OUT" | grep -q '^missed=true'; then
+              echo "::warning::No decision was written for today before the 09:30 HKT open"
+            fi
           fi
           echo "mode=$M" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.mode.outputs.mode != 'skip'
+        with:
+          node-version: "20"
+      - name: Unit tests (regression gate)
+        if: steps.mode.outputs.mode != 'skip'
+        run: node engine/test.js
       - name: Decide
         if: steps.mode.outputs.mode == 'decide' || steps.mode.outputs.mode == 'both'
         run: node engine/decide.js
@@ -46,6 +59,7 @@ jobs:
         if: steps.mode.outputs.mode == 'score' || steps.mode.outputs.mode == 'both'
         run: node engine/score.js
       - name: Commit data
+        if: steps.mode.outputs.mode != 'skip'
         run: |
           git config user.name "warrantdesk-bot"
           git config user.email "warrantdesk-bot@users.noreply.github.com"
