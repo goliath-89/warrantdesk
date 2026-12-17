@@ -1,7 +1,7 @@
 /* WarrantDesk service worker — cache-first shell, NETWORK-FIRST for data/ (the daily decision & scorecard).
    Bump CACHE_VERSION on every release so users get updates immediately. */
-const CACHE_VERSION = 'warrantdesk-v7';
-const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './engine/engine.js'];
+const CACHE_VERSION = 'warrantdesk-v8';
+const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './engine/engine.js', './engine/wmfeed.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

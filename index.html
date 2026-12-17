@@ -422,7 +422,7 @@ canvas{width:100%;display:block}
       <h3>Open Positions <span class="right"><button class="btn sm" id="p-add">+ New trade</button></span></h3>
       <div style="overflow-x:auto"><table id="p-table"></table></div>
     </div>
-    <div class="card"><h3>Trade History <span class="right"><button class="btn sm ghost" id="p-csv">⬇ CSV</button></span></h3><div style="overflow-x:auto"><table id="p-hist"></table></div></div>
+    <div class="card"><h3>Trade History <span class="right"><button class="btn sm ghost" id="p-wm" title="Monthly balance, capital and P&amp;L for Wealth Master's Data tab">⬇ Wealth Master</button> <button class="btn sm ghost" id="p-csv">⬇ CSV</button></span></h3><div style="overflow-x:auto"><table id="p-hist"></table></div></div>
   </section>
 
   <!-- ============ WATCHLIST ============ -->
@@ -572,6 +572,7 @@ canvas{width:100%;display:block}
 </div>
 
 <script src="engine/engine.js"></script>
+<script src="engine/wmfeed.js"></script>
 <script>
 'use strict';
 /* ================================================================
@@ -1872,6 +1873,16 @@ $('p-csv').onclick=()=>{
   const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='warrantdesk-trades-'+todayISO()+'.csv';a.click();
+};
+$('p-wm').onclick=()=>{
+  const d=new Date(),asOf=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const marks={};state.warrants.forEach(w=>{if(w.bid!=null)marks[w.sym]=w.bid;});
+  const feed=WDFeed.build(state.portfolio,{capital:state.settings.capital,brokerage:state.settings.brokerage,asOf,marks,generatedAt:d.toISOString()});
+  if(!feed){snack('No trades to export yet');return;}
+  const blob=new Blob([JSON.stringify(feed,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='warrantdesk-wealthmaster-'+asOf+'.json';a.click();
+  snack(feed.months.length+' month'+(feed.months.length===1?'':'s')+' exported — import it in Wealth Master › Data');
 };
 /* ------- watchlist ------- */
 function renderWatchlist(){

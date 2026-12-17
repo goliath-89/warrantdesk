@@ -118,4 +118,29 @@ t('decide() is deterministic', () => {
   const ctx = { date: hist[50].d, ohlc: hist.slice(0, 50), preOpen: hist[50].o, ext: { spxChgPct: 0.3, vix: 18 }, calendar: cal };
   assert.deepStrictEqual(E.decide(ctx), E.decide(ctx));
 });
+// 9 · Wealth Master feed: one row per month, capital once, realised P&L as income, open marked only in the export month
+t('Wealth Master feed builds a monthly series', () => {
+  const F = require('./wmfeed.js');
+  const pf = {
+    open: [{ id: 'o1', sym: 'AAA', units: 10000, entry: 0.20, entryDate: '2026-12-10' }],
+    closed: [
+      { id: 'c1', sym: 'BBB', units: 10000, entry: 0.30, exit: 0.35, pnl: 480, entryDate: '2026-10-28', closeDate: '2026-11-03' },
+      { id: 'c2', sym: 'CCC', units: 10000, entry: 0.25, exit: 0.22, pnl: -320, entryDate: '2026-11-20', closeDate: '2026-11-25' }
+    ]
+  };
+  const f = F.build(pf, { capital: 5000, brokerage: 10, asOf: '2026-12-17', marks: { AAA: 0.23 } });
+  assert.strictEqual(f.format, 'wealth-master-feed'); assert.strictEqual(f.version, 1);
+  assert.deepStrictEqual(f.months.map(m => m.period), ['2026-10', '2026-11', '2026-12']);
+  const [oct, nov, dec] = f.months;
+  assert.deepStrictEqual([oct.balance, oct.contribution, oct.income], [5000, 5000, 0]);   // BBB open at cost over Oct month-end
+  assert.ok(/1 open at cost/.test(oct.note));
+  assert.deepStrictEqual([nov.balance, nov.contribution, nov.income], [5160, 0, 160]);
+  // Dec: 10000 × (0.23 − 0.20) − 2 × 10 = 280 unrealised, on top of 5160
+  assert.deepStrictEqual([dec.balance, dec.income], [5440, 0]);
+  assert.deepStrictEqual(f.summary, { capital: 5000, realised: 160, unrealised: 280, openPositions: 1, closedTrades: 2 });
+  // no bid → held at entry, only exit/entry brokerage counts
+  assert.strictEqual(F.build(pf, { capital: 5000, brokerage: 10, asOf: '2026-12-17' }).months[2].balance, 5140);
+  assert.strictEqual(F.build({ open: [], closed: [] }, { capital: 5000, asOf: '2026-12-17' }), null);
+  assert.throws(() => F.build(pf, { capital: 5000 }));
+});
 console.log('\n' + n + ' tests passed');
