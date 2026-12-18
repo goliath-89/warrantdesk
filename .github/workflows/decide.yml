@@ -45,6 +45,8 @@ jobs:
       - name: Score
         if: steps.mode.outputs.mode == 'score' || steps.mode.outputs.mode == 'both'
         run: node engine/score.js
+      - name: Track record (data/trackrecord.json for track.html)
+        run: node engine/track.js
       - name: Commit data
         run: |
           git config user.name "warrantdesk-bot"

@@ -15,6 +15,7 @@ engine/test.js        unit tests incl. the mirror-symmetry test (mirrored prices
 data/history/         2y daily HSI OHLC, external series, calendar, a warrant-universe sample
 data/decisions/       one JSON per trading day (files flagged backfill:true were replayed offline, not live)
 data/latest.json      what the app shows on the Desk tab
+data/trackrecord.json live vs replay split, built by engine/track.js, read by track.html
 data/scorecard.json   the honest scorecard: called days only, paper P&L from decision price to exit
 index_v2.html         the previous app (v2.4.0), untouched, for reference/rollback
 ```
@@ -51,11 +52,20 @@ worth paper-trading through the live scorecard, not as proven.** The scorecard i
 - Scoring: NO-TRADE days are recorded, never scored as wins. Direction is judged from the decision price, so an
   overnight gap can't count as a hit. Level "accuracy" is gone.
 
+## Public track record
+
+`track.html` (on Pages: `/warrantdesk/track.html`) is a read-only page built from `data/trackrecord.json`. It never mixes
+live decisions (`backfill:false`, written by the scheduled job) with replayed ones. Live adds: days decided vs HK trading
+days, decisions made before vs after the 09:30 HKT open, and a dashed **shadow P&L** for calls that could not be filled
+(same synthetic 11× warrant as the replay — an estimate, never added to filled P&L). `engine/track.js` rebuilds the file
+after every scheduled run; run it by hand after editing decision files.
+
 ## Running it
 
 ```
 node engine/test.js                 # unit tests
 node engine/backtest.js             # v3 vs baseline; --gate fails the build if v3 doesn't beat it
+node engine/track.js                # rebuild data/trackrecord.json
 node engine/decide.js --offline     # decide from stored history (no network) — for local testing
 node tools/serve.js                 # preview the app at http://127.0.0.1:8080
 ```
