@@ -4,13 +4,15 @@
    The browser app only READS these files. Run it by hand with:
      node engine/decide.js                      # today (MYT), live data
      node engine/decide.js --date 2026-09-18    # a specific date, live data
-     node engine/decide.js --offline            # no network: data/history + warrants-sample (for testing the app) */
+     node engine/decide.js --offline            # no network: data/history + warrants-sample (for testing the app)
+   A live run for today decides only between 06:00 HKT (after the US close) and the 09:30 HKT cash open (later, the
+   decision would see the open it predicts) and refuses to overwrite today's decision once written. --allow-late / --redo override, by hand only. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const E = require('./engine.js'), D = require('./data.js');
+const E = require('./engine.js'), D = require('./data.js'), S = require('./schedule.js');
 const ROOT = path.join(__dirname, '..'), DATA = path.join(ROOT, 'data'), DEC = path.join(DATA, 'decisions'), HIST = path.join(DATA, 'history');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const OFFLINE = args.includes('--offline'), FORCE = args.includes('--force');
+const OFFLINE = args.includes('--offline'), FORCE = args.includes('--force'), ALLOW_LATE = args.includes('--allow-late'), REDO = args.includes('--redo');
 const rd = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } };
 const wr = (p, o) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(o, null, 1)); };
 const todayMYT = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -19,6 +21,11 @@ const log = m => console.log('[decide] ' + m);
 (async () => {
   const date = opt('--date', todayMYT());
   const dow = new Date(date + 'T12:00:00Z').getUTCDay();
+  // ---- guards for a live run for today (an --offline run, or one for another date, is a backfill/test and is not guarded)
+  if (!OFFLINE && date === todayMYT()) {
+    if (fs.existsSync(path.join(DEC, date + '.json')) && !REDO) { log(date + ' already decided — not overwriting (use --redo to force)'); return; }
+    if (!S.decideAllowed(Date.now()) && !ALLOW_LATE) { console.log('::warning::[decide] ' + date + ': outside the 06:00–09:30 HKT decide window — refusing to decide (use --allow-late to force)'); return; }
+  }
   // ---- inputs
   const hsiFile = rd(path.join(HIST, 'hsi.json'), { rows: [] });
   let rows = hsiFile.rows || [];
@@ -48,6 +55,8 @@ const log = m => console.log('[decide] ' + m);
   const preOpen = live && live.px ? live.px : (OFFLINE && todayRow ? todayRow.o : lastClose);
   if (OFFLINE && todayRow) sources.preOpen = 'OFFLINE: actual cash open used as pre-open level';
 
+  // the inputs took a while to fetch: re-check so a 09:29 start cannot use a post-open quote
+  if (!OFFLINE && date === todayMYT() && !S.decideAllowed(Date.now()) && !ALLOW_LATE) { console.log('::warning::[decide] ' + date + ': inputs arrived after the 09:30 HKT open — refusing to decide'); return; }
   // ---- decide
   const decision = E.decide({ date, ohlc: completed, preOpen, ext, calendar });
   // ---- open position from an earlier decision inside its hold window? then no new entry today

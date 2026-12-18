@@ -118,4 +118,37 @@ t('decide() is deterministic', () => {
   const ctx = { date: hist[50].d, ohlc: hist.slice(0, 50), preOpen: hist[50].o, ext: { spxChgPct: 0.3, vix: 18 }, calendar: cal };
   assert.deepStrictEqual(E.decide(ctx), E.decide(ctx));
 });
+// 9 · run scheduling: mode comes from the HK clock + data, never from which (late) cron fired
+t('schedule: decide only 06:00–09:30 HKT when today is undecided; score once per close', () => {
+  const S = require('./schedule.js');
+  const at = iso => Date.parse(iso);
+  const P = (iso, o) => S.pickMode(Object.assign({ nowMs: at(iso), hasDecisionToday: false, lastScoredMs: null }, o)).mode;
+  // the bug: the 00:45 UTC decide cron arrived at 03:51 UTC (11:51 HKT, after the open) and decided anyway
+  assert.strictEqual(P('2026-12-16T03:51:52Z'), 'skip', 'after the 09:30 open nothing may decide');
+  assert.strictEqual(S.decideAllowed(at('2026-12-16T03:51:52Z')), false);
+  // a late SCORE cron (08:35 UTC) arriving in the decide window decides instead of being wasted
+  assert.strictEqual(P('2026-12-15T23:38:11Z'), 'decide', '07:38 HKT, nothing decided yet');
+  assert.strictEqual(P('2026-12-15T23:38:11Z', { hasDecisionToday: true }), 'skip', 'never decide twice');
+  // window edges: 06:00 HKT in, 09:29 in, 09:30 out, 05:59 is score time
+  assert.strictEqual(P('2026-12-15T22:00:00Z'), 'decide');
+  assert.strictEqual(P('2026-12-16T01:29:59Z'), 'decide');
+  assert.strictEqual(P('2026-12-16T01:30:00Z'), 'skip');
+  assert.strictEqual(P('2026-12-15T21:59:00Z'), 'score');
+  assert.strictEqual(S.decideAllowed(at('2026-12-15T21:59:00Z')), false, 'before the US close is too early');
+  assert.strictEqual(S.decideAllowed(at('2026-12-16T01:29:00Z')), true);
+  // non-trading day: no decide, no "missed" alarm
+  assert.strictEqual(P('2026-12-25T00:30:00Z', { tradingDay: false }), 'skip');
+  assert.ok(!S.pickMode({ nowMs: at('2026-12-25T03:00:00Z'), hasDecisionToday: false, tradingDay: false }).missed);
+  assert.strictEqual(S.pickMode({ nowMs: at('2026-12-16T03:00:00Z'), hasDecisionToday: false }).missed, true);
+  // HK session: no score either (Yahoo's bar for today is still being built)
+  assert.strictEqual(P('2026-12-16T05:31:16Z', { hasDecisionToday: true }), 'skip');
+  // score window: once after each close
+  assert.strictEqual(P('2026-12-16T08:37:00Z', { lastScoredMs: at('2026-12-15T19:50:59Z') }), 'score', '16:37 HKT, last scored before today\'s close');
+  assert.strictEqual(P('2026-12-16T11:17:00Z', { lastScoredMs: at('2026-12-16T08:38:00Z') }), 'skip', 'already scored since 16:30');
+  assert.strictEqual(P('2026-12-16T19:04:05Z', { lastScoredMs: at('2026-12-16T08:38:00Z') }), 'skip', '03:04 HKT next day, same close');
+  assert.strictEqual(P('2026-12-16T19:04:05Z', { lastScoredMs: at('2026-12-15T19:50:59Z') }), 'score', 'missed the evening — catch up overnight');
+  // weekend: Friday's close already scored → nothing on Saturday/Sunday evening
+  assert.strictEqual(P('2026-12-20T10:17:00Z', { lastScoredMs: at('2026-12-18T09:00:00Z'), tradingDay: false }), 'skip', 'Sunday 18:17 HKT');
+  assert.strictEqual(P('2026-12-20T10:17:00Z', { lastScoredMs: at('2026-12-18T05:00:00Z'), tradingDay: false }), 'score', 'Friday close never scored');
+});
 console.log('\n' + n + ' tests passed');
