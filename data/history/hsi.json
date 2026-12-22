@@ -1,7 +1,7 @@
 {
  "symbol": "^HSI",
  "source": "Yahoo Finance daily (merged by engine/decide.js)",
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "rows": [
   {
    "d": "2024-09-19",
