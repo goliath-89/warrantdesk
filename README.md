@@ -60,8 +60,10 @@ node engine/decide.js --offline     # decide from stored history (no network) â€
 node tools/serve.js                 # preview the app at http://127.0.0.1:8080
 ```
 
-GitHub Actions (`.github/workflows/decide.yml`) runs decide at 08:45 MYT and score at 16:35 MYT on weekdays and
-commits `data/`. Pages serves the repo root, so the app reads the files same-origin. `ci.yml` runs the tests and the
+GitHub Actions (`.github/workflows/decide.yml`) fires many times a day, because GitHub starts scheduled runs hours
+late. `engine/schedule.js` picks the job from the HK clock and the data, not from the cron: decide once between
+06:00 and the 09:30 HKT open if today's decision file is missing (never after the open), score once after 16:30 HKT,
+otherwise skip. Results are committed to `data/`. Pages serves the repo root, so the app reads the files same-origin. `ci.yml` runs the tests and the
 backtest gate on every push that touches the engine.
 
 ## Rollback
